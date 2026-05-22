@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 import { createClient } from '@supabase/supabase-js';
 import { generateTags } from '@/lib/autoTags';
+import { getBartender } from '@/lib/bartenders';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function extractCocktailName(text: string): string | null {
@@ -122,8 +123,9 @@ export async function POST(req: Request) {
     { global: { headers: { Authorization: `Bearer ${token}` } } }
   );
 
-  const { prompt, shouldSave = true, locale = 'es', moodId = null } = await req.json();
+  const { prompt, shouldSave = true, locale = 'es', moodId = null, bartenderId = 'don-julio' } = await req.json();
   const isEnglish = locale === 'en';
+  const bartender = getBartender(bartenderId);
 
   // ── PARALELO: suscripción + conteo del día ────────────────────────────────
   const startOfDay = new Date(); startOfDay.setHours(0,0,0,0);
@@ -138,7 +140,9 @@ export async function POST(req: Request) {
     return new Response(JSON.stringify({ error:'LIMIT_REACHED', limit:5 }), { status:429 });
   }
 
-  const systemPrompt = isEnglish ? SYS_EN : SYS_ES;
+  // Inyectar personalidad del bartender seleccionado
+  const personalityAddon = isEnglish ? bartender.personalityEn : bartender.personalityEs;
+  const systemPrompt = `${isEnglish ? SYS_EN : SYS_ES}\n\n---\n${personalityAddon}`;
   const userMsg = isEnglish
     ? `${prompt}\n[Reply in English. COCTEL: and IMAGE: lines first.]`
     : `${prompt}\n[Responde en español. Líneas COCTEL: e IMAGE: primero.]`;

@@ -15,12 +15,14 @@ import ShareCardModal from './components/ShareCardModal';
 import DailyDrink from './components/DailyDrink';
 import DonationButton from './components/DonationButton';
 import SubstituteBar from './components/SubstituteBar';
+import BartenderSelector from './components/BartenderSelector';
 import RecipeReader from './components/RecipeReader';
 import { useApp } from './context/AppContext';
 import { buildImagePrompt } from '@/lib/buildImagePrompt';
 import { getTagById, generateTags } from '@/lib/autoTags';
 import type { Plan } from '@/lib/plans';
 import { getRetryMessage, isResponseBad } from '@/lib/retryMessages';
+import { getBartender, type Bartender } from '@/lib/bartenders';
 
 interface Cocktail {
   id: string;
@@ -84,6 +86,7 @@ export default function Home() {
   const [accessToken, setAccessToken]       = useState<string>('');
   const [retryMsg, setRetryMsg]             = useState<string>('');
   const [retryCount, setRetryCount]         = useState(0);
+  const [selectedBartender, setSelectedBartender] = useState<Bartender>(() => getBartender('don-julio'));
   const retryMsgIndexRef                    = useRef<number | null>(null);
 
   const moodPromptRef = useRef<string>(''); // prompt interno verboso que se envía a la IA
@@ -372,7 +375,7 @@ export default function Home() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ prompt: actualPrompt, shouldSave, locale, moodId: selectedMood }),
+        body: JSON.stringify({ prompt: actualPrompt, shouldSave, locale, moodId: selectedMood, bartenderId: selectedBartender.id }),
       });
 
       // Errores HTTP antes del stream (401, 429, 500...)
@@ -561,6 +564,15 @@ export default function Home() {
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }} className={`rounded-2xl shadow-2xl p-5 md:p-8 ${tc.cardBg}`}>
               <form onSubmit={handleSubmit} className="space-y-5">
+                {/* ── Selector de bartender ── */}
+                <BartenderSelector
+                  selectedId={selectedBartender.id}
+                  onSelect={(b) => {
+                    setSelectedBartender(b);
+                    setResponse(''); setCocktailImage(null);
+                    setActiveCocktailId(null); setError('');
+                  }}
+                />
                 <MoodSelector selectedMood={selectedMood} onSelect={handleMoodSelect} />
                 <div>
                   <label className={`block font-medium mb-2 text-lg ${tc.textLabel}`}>{app.inputLabel}</label>

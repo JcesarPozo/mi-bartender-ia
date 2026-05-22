@@ -35,6 +35,8 @@ function parseIngredients(recipe: string): string[] {
       let name = line
         .replace(/^[-*•]\s+/, '')
         .replace(/^\d[\d/.,]*\s*(ml|cl|dl|l|oz|fl\.?\s*oz|g|kg|tsp|tbsp|cup|cups|cdta|cdas?|partes?|parts?|dash|dashes)\.?\s*/gi, '')
+        // Quitar «de » o «of » que queda tras la medida: "50ml de Ron" → "Ron"
+        .replace(/^(de|of)\s+/i, '')
         .replace(/^\d+\s+/, '')
         .replace(/\s*\([^)]*\)/g, '')
         .replace(/,.*$/, '')
@@ -54,6 +56,7 @@ function parseIngredients(recipe: string): string[] {
         let name = line
           .replace(/^[-*•]\s+/, '')
           .replace(/^\d[\d/.,]*\s*(ml|cl|oz|g|kg|tsp|tbsp|cdas?)\.?\s*/gi, '')
+          .replace(/^(de|of)\s+/i, '')
           .replace(/^\d+\s+/, '')
           .replace(/\s*\([^)]*\)/g, '')
           .replace(/,.*$/, '')
