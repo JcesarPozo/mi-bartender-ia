@@ -1,7 +1,6 @@
 import OpenAI from 'openai';
 import { createClient } from '@supabase/supabase-js';
 import { generateTags } from '@/lib/autoTags';
-import { getBartender } from '@/lib/bartenders';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function extractCocktailName(text: string): string | null {
@@ -123,11 +122,15 @@ export async function POST(req: Request) {
     { global: { headers: { Authorization: `Bearer ${token}` } } }
   );
 
-  const { prompt, shouldSave = true, locale = 'es', moodId = null, bartenderId = 'don-julio' } = await req.json();
+  const { prompt, shouldSave = true, locale = 'es', moodId = null, bartenderStyle = null, bartenderName = null } = await req.json();
   const isEnglish = locale === 'en';
-  const bartender = getBartender(bartenderId);
 
-  // ── PARALELO: suscripción + conteo del día ────────────────────────────────
+  // Instruccion de personalidad: se append al system prompt si el usuario eligio un bartender
+  const bartenderAddition = bartenderStyle && bartenderName
+    ? `\n\n---\nPERSONALIDAD: Eres ${bartenderName}. ${bartenderStyle}`
+    : '';
+
+  // ── PARALELO: suscripcion + conteo del dia ────────────────────────────────
   const startOfDay = new Date(); startOfDay.setHours(0,0,0,0);
   const [subResult, countResult] = await Promise.all([
     supabase.from('user_subscriptions').select('plan,status').eq('user_id',user.id).maybeSingle(),
@@ -141,8 +144,7 @@ export async function POST(req: Request) {
   }
 
   // Inyectar personalidad del bartender seleccionado
-  const personalityAddon = isEnglish ? bartender.personalityEn : bartender.personalityEs;
-  const systemPrompt = `${isEnglish ? SYS_EN : SYS_ES}\n\n---\n${personalityAddon}`;
+  const systemPrompt = `${isEnglish ? SYS_EN : SYS_ES}${bartenderAddition}`;
   const userMsg = isEnglish
     ? `${prompt}\n[Reply in English. COCTEL: and IMAGE: lines first.]`
     : `${prompt}\n[Responde en español. Líneas COCTEL: e IMAGE: primero.]`;

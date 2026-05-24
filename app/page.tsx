@@ -9,20 +9,19 @@ import type { User } from '@supabase/supabase-js';
 import AuthModal from './components/AuthModal';
 import LandingPage from './components/LandingPage';
 import MoodSelector from './components/MoodSelector';
+import BartenderSelector from './components/BartenderSelector';
 import StarRating from './components/StarRating';
 import TagFilter from './components/TagFilter';
 import ShareCardModal from './components/ShareCardModal';
 import DailyDrink from './components/DailyDrink';
 import DonationButton from './components/DonationButton';
 import SubstituteBar from './components/SubstituteBar';
-import BartenderSelector from './components/BartenderSelector';
 import RecipeReader from './components/RecipeReader';
 import { useApp } from './context/AppContext';
 import { buildImagePrompt } from '@/lib/buildImagePrompt';
 import { getTagById, generateTags } from '@/lib/autoTags';
 import type { Plan } from '@/lib/plans';
 import { getRetryMessage, isResponseBad } from '@/lib/retryMessages';
-import { getBartender, type Bartender } from '@/lib/bartenders';
 
 interface Cocktail {
   id: string;
@@ -86,7 +85,7 @@ export default function Home() {
   const [accessToken, setAccessToken]       = useState<string>('');
   const [retryMsg, setRetryMsg]             = useState<string>('');
   const [retryCount, setRetryCount]         = useState(0);
-  const [selectedBartender, setSelectedBartender] = useState<Bartender>(() => getBartender('don-julio'));
+  const [selectedBartenderId, setSelectedBartenderId] = useState<string | null>('maestro');
   const retryMsgIndexRef                    = useRef<number | null>(null);
 
   const moodPromptRef = useRef<string>(''); // prompt interno verboso que se envía a la IA
@@ -371,11 +370,16 @@ export default function Home() {
     const { data: { session } } = await supabase.auth.getSession();
     const token = session?.access_token;
 
+    // Obtener el estilo del bartender seleccionado
+    const bartender = t.app.bartenders.find(b => b.id === selectedBartenderId);
+    const bartenderStyle = bartender?.style ?? null;
+    const bartenderName = bartender ? `${bartender.name} (${bartender.title})` : null;
+
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ prompt: actualPrompt, shouldSave, locale, moodId: selectedMood, bartenderId: selectedBartender.id }),
+        body: JSON.stringify({ prompt: actualPrompt, shouldSave, locale, moodId: selectedMood, bartenderStyle, bartenderName }),
       });
 
       // Errores HTTP antes del stream (401, 429, 500...)
@@ -566,9 +570,9 @@ export default function Home() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* ── Selector de bartender ── */}
                 <BartenderSelector
-                  selectedId={selectedBartender.id}
-                  onSelect={(b) => {
-                    setSelectedBartender(b);
+                  selectedId={selectedBartenderId}
+                  onSelect={(id) => {
+                    setSelectedBartenderId(id);
                     setResponse(''); setCocktailImage(null);
                     setActiveCocktailId(null); setError('');
                   }}
