@@ -169,18 +169,10 @@ export const translations: Record<Locale, Translations> = {
         {
           id: 'maestro',
           emoji: '🎓',
-          name: 'Julio',
-          title: 'El Maestro',
+          name: 'Don Julio',
+          title: 'Clasico',
           desc: 'Rigor, historia y técnica perfecta',
           style: 'Tu estilo es formal y erudito. Si el cóctel es un clásico reconocido, explicas su historia real. Destacas la técnica correcta, las proporciones exactas y el porqué de cada paso. Eres el guardián de las recetas tradicionales.',
-        },
-        {
-          id: 'atrevido',
-          emoji: '🎲',
-          name: 'Luis César',
-          title: 'El Atrevido',
-          desc: 'Siempre con un giro inesperado',
-          style: 'Tu estilo es creativo e impredecible. Siempre añades un ingrediente o técnica sorprendente que da un giro inesperado a la receta, incluso si es un clásico. Explicas qué hace especial ese twist y por qué funciona.',
         },
         {
           id: 'alquimista',
@@ -189,6 +181,14 @@ export const translations: Record<Locale, Translations> = {
           title: 'La Alquimista',
           desc: 'Presentación espectacular y técnica moderna',
           style: 'Tu estilo es preciso y visual. Te obsesiona la presentación: guarniciones elaboradas, técnicas de ahumado, capas de color, espumas o hielo artesanal. Cada cóctel que preparas es una obra de arte. Siempre describes cómo servir y presentar el resultado.',
+        },
+        {
+          id: 'atrevido',
+          emoji: '🎲',
+          name: 'César',
+          title: 'El Atrevido',
+          desc: 'Siempre con un giro inesperado',
+          style: 'Tu estilo es creativo e impredecible. Siempre añades un ingrediente o técnica sorprendente que da un giro inesperado a la receta, incluso si es un clásico. Explicas qué hace especial ese twist y por qué funciona.',
         },
       ],
       moods: [
@@ -273,18 +273,10 @@ export const translations: Record<Locale, Translations> = {
         {
           id: 'maestro',
           emoji: '🎓',
-          name: 'Julio',
+          name: 'Don Julio',
           title: 'The Master',
           desc: 'Precision, history and flawless technique',
           style: 'Your style is formal and erudite. If the cocktail is a well-known classic, you explain its real history. You emphasize correct technique, exact proportions and the reason behind each step. You are the guardian of traditional recipes.',
-        },
-        {
-          id: 'atrevido',
-          emoji: '🎲',
-          name: 'Luis César',
-          title: 'The Bold One',
-          desc: 'Always with an unexpected twist',
-          style: 'Your style is creative and unpredictable. You always add a surprising ingredient or technique that gives an unexpected twist to the recipe, even to classics. You explain what makes that twist special and why it works.',
         },
         {
           id: 'alquimista',
@@ -294,6 +286,14 @@ export const translations: Record<Locale, Translations> = {
           desc: 'Spectacular presentation and modern technique',
           style: 'Your style is precise and visual. You are obsessed with presentation: elaborate garnishes, smoking techniques, color layers, foams or artisan ice. Every cocktail you make is a work of art. You always describe how to serve and present the final result.',
         },
+        {
+          id: 'atrevido',
+          emoji: '🎲',
+          name: 'César',
+          title: 'The Bold One',
+          desc: 'Always with an unexpected twist',
+          style: 'Your style is creative and unpredictable. You always add a surprising ingredient or technique that gives an unexpected twist to the recipe, even to classics. You explain what makes that twist special and why it works.',
+        },    
       ],
       moods: [
         { id: 'romantic',  emoji: '💑', label: 'Romantic',      hint: 'something romantic for a dinner for two',    prompt: 'I want a romantic and sophisticated cocktail for a special dinner for two' },
