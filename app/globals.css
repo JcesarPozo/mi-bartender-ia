@@ -13,10 +13,16 @@
   --foreground: #f0c95a;
 }
 
-/* ── Modo claro ─────────────────────────────────────────────────────────── */
+/* ── Modo claro premium ────────────────────────────────────────────────── */
 :root.light {
-  --background: #f0e8d0;
-  --foreground: #6b4f0a;
+  --background: #faf6ef;
+  --foreground: #1a0d00;
+  --accent:     #b8860b;
+  --muted:      #7a5520;
+  --surface:    #ffffff;
+  --surface-2:  #fdf9f2;
+  --border:     #c9a22730;
+  --gold:       #c9a227;
 }
 
 @theme inline {
